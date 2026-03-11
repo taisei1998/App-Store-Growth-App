@@ -8,16 +8,16 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        userId: { label: "User ID", type: "text" },
+        email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.userId || !credentials?.password) {
+        if (!credentials?.email || !credentials?.password) {
           return null;
         }
 
         const user = await prisma.user.findUnique({
-          where: { userId: credentials.userId },
+          where: { email: credentials.email },
         });
 
         if (!user) return null;
@@ -31,8 +31,8 @@ export const authOptions: NextAuthOptions = {
 
         return {
           id: user.id,
-          name: user.userId,
-          email: user.userId,
+          name: user.name || user.email,
+          email: user.email,
           role: user.role,
         };
       },
@@ -40,20 +40,19 @@ export const authOptions: NextAuthOptions = {
   ],
   session: {
     strategy: "jwt",
-    maxAge: 24 * 60 * 60, // 24 hours
+    maxAge: 24 * 60 * 60,
   },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.role = (user as { role?: string }).role || "user";
-        token.userId = user.name;
+        token.role = (user as { role?: string }).role || "viewer";
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         (session.user as { role?: string }).role = token.role as string;
-        (session.user as { userId?: string }).userId = token.userId as string;
+        (session.user as { id?: string }).id = token.sub as string;
       }
       return session;
     },

@@ -9,80 +9,138 @@ datasource db {
 
 model User {
   id           String   @id @default(cuid())
-  userId       String   @unique @map("user_id")
+  email        String   @unique
+  name         String?
   passwordHash String   @map("password_hash")
-  role         String   @default("user")
+  role         String   @default("viewer") // admin | viewer
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@map("users")
 }
 
-model App {
-  id            String   @id @default(cuid())
-  sourceAppId   String   @map("source_app_id")
-  appName       String   @map("app_name")
-  publisherName String   @map("publisher_name")
-  storeUrl      String?  @map("store_url")
-  iconUrl       String?  @map("icon_url")
-  platform      String   @default("ios")
-  category      String?
-  subcategory   String?
-  countryScope  String?  @map("country_scope")
-  isFree        Boolean  @default(true) @map("is_free")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+model Keyword {
+  id        String   @id @default(cuid())
+  term      String   @unique
+  category  String?
+  priority  Int      @default(0)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  metrics AppMetricsDaily[]
+  articles ArticleKeyword[]
 
-  @@unique([sourceAppId, platform])
-  @@index([category])
-  @@index([countryScope])
-  @@map("apps")
+  @@map("keywords")
 }
 
-model AppMetricsDaily {
-  id                 String   @id @default(cuid())
-  appId              String   @map("app_id")
-  date               DateTime @db.Date
-  country            String   @default("US")
-  estimatedDownloads Int      @default(0) @map("estimated_downloads")
-  estimatedRevenue   Float    @default(0) @map("estimated_revenue")
-  rankOverall        Int?     @map("rank_overall")
-  rankCategory       Int?     @map("rank_category")
-  createdAt          DateTime @default(now()) @map("created_at")
+model CrawlJob {
+  id             String    @id @default(cuid())
+  status         String    @default("pending") // pending | running | completed | failed
+  jobType        String    @default("scheduled") @map("job_type") // scheduled | manual
+  triggeredBy    String?   @map("triggered_by")
+  keywordsUsed   String[]  @map("keywords_used")
+  articlesFound  Int       @default(0) @map("articles_found")
+  companiesFound Int       @default(0) @map("companies_found")
+  kpisExtracted  Int       @default(0) @map("kpis_extracted")
+  errorMessage   String?   @map("error_message")
+  errorLog       String?   @map("error_log")
+  startedAt      DateTime? @map("started_at")
+  finishedAt     DateTime? @map("finished_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
 
-  app App @relation(fields: [appId], references: [id], onDelete: Cascade)
-
-  @@unique([appId, date, country])
-  @@index([date])
-  @@index([country])
-  @@index([appId, date])
-  @@map("app_metrics_daily")
+  @@index([status])
+  @@index([createdAt])
+  @@map("crawl_jobs")
 }
 
-model RankingSnapshot {
-  id           String   @id @default(cuid())
-  rankingType  String   @map("ranking_type")
-  period       String
-  country      String   @default("US")
-  category     String?
-  snapshotTime DateTime @default(now()) @map("snapshot_time")
-  payloadJson  Json     @map("payload_json")
+model Company {
+  id              String   @id @default(cuid())
+  name            String
+  nameReading     String?  @map("name_reading")
+  website         String?
+  businessModel   String?  @map("business_model")
+  representative  String?
+  fundingRound    String?  @map("funding_round")
+  fundingAmount   String?  @map("funding_amount")
+  valuation       String?
+  description     String?
+  internalStatus  String   @default("unreviewed") @map("internal_status")
+  internalMemo    String?  @map("internal_memo")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
-  @@index([rankingType, period, country])
-  @@map("ranking_snapshots")
+  articles Article[]
+  kpis     ExtractedKPI[]
+  tags     CompanyTag[]
+
+  @@index([name])
+  @@index([internalStatus])
+  @@map("companies")
 }
 
-model SyncJob {
-  id           String    @id @default(cuid())
-  sourceName   String    @map("source_name")
-  jobType      String    @map("job_type")
-  status       String    @default("pending")
-  startedAt    DateTime? @map("started_at")
-  finishedAt   DateTime? @map("finished_at")
-  errorMessage String?   @map("error_message")
+model Article {
+  id              String    @id @default(cuid())
+  url             String    @unique
+  title           String
+  publishedAt     DateTime? @map("published_at")
+  sourceText      String?   @map("source_text")
+  companyId       String?   @map("company_id")
+  crawlJobId      String?   @map("crawl_job_id")
+  crawledAt       DateTime  @default(now()) @map("crawled_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
 
-  @@index([sourceName, status])
-  @@map("sync_jobs")
+  company  Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  kpis     ExtractedKPI[]
+  keywords ArticleKeyword[]
+
+  @@index([companyId])
+  @@index([publishedAt])
+  @@index([crawledAt])
+  @@map("articles")
+}
+
+model ExtractedKPI {
+  id              String   @id @default(cuid())
+  articleId       String   @map("article_id")
+  companyId       String?  @map("company_id")
+  kpiType         String   @map("kpi_type")
+  rawValue        String   @map("raw_value")
+  normalizedValue Float?   @map("normalized_value")
+  unit            String?
+  contextText     String?  @map("context_text")
+  confidenceScore Float    @default(0.5) @map("confidence_score")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  article Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([kpiType])
+  @@index([articleId])
+  @@index([companyId])
+  @@map("extracted_kpis")
+}
+
+model CompanyTag {
+  id        String   @id @default(cuid())
+  companyId String   @map("company_id")
+  tag       String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, tag])
+  @@index([tag])
+  @@map("company_tags")
+}
+
+model ArticleKeyword {
+  id        String @id @default(cuid())
+  articleId String @map("article_id")
+  keywordId String @map("keyword_id")
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  keyword Keyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, keywordId])
+  @@map("article_keywords")
 }

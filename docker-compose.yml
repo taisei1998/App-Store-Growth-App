@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: growth_radar
+      POSTGRES_DB: prtimes_monitor
     ports:
       - "5432:5432"
     volumes:
@@ -22,13 +22,23 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: "postgresql://postgres:postgres@db:5432/growth_radar?schema=public"
+      DATABASE_URL: "postgresql://postgres:postgres@db:5432/prtimes_monitor?schema=public"
       NEXTAUTH_URL: "http://localhost:3000"
       NEXTAUTH_SECRET: "change-this-in-production"
-      DEFAULT_PROVIDER: "appfigures"
-      APPFIGURES_API_KEY: ""
-      GROWTH_RATE_THRESHOLD: "100"
-      MIN_BASELINE_DOWNLOADS: "10"
+      WORKER_PATH: "/app/worker"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: ./worker
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgresql://postgres:postgres@db:5432/prtimes_monitor?schema=public"
+      REQUEST_DELAY_SECONDS: "2.0"
+      MAX_PAGES_PER_KEYWORD: "5"
+      MAX_ARTICLES_PER_CRAWL: "200"
+      CRAWL_SCHEDULE_HOURS: "6"
     depends_on:
       db:
         condition: service_healthy

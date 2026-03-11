@@ -1,6 +1,6 @@
 {
-  "name": "app-store-growth-radar",
-  "version": "0.1.0",
+  "name": "prtimes-kpi-growth-monitor",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,7 +10,8 @@
     "db:migrate": "npx prisma migrate dev",
     "db:push": "npx prisma db push",
     "db:seed": "npx tsx scripts/seed.ts",
-    "db:studio": "npx prisma studio"
+    "db:studio": "npx prisma studio",
+    "db:reset": "npx prisma migrate reset --force && npm run db:seed"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

@@ -1,32 +1,54 @@
-# App Store Growth Radar
+# PR TIMES KPI Growth Monitor
 
-A production-quality SaaS dashboard that monitors Apple App Store apps and ranks those with rapidly growing downloads. Built with a pluggable provider architecture for third-party market intelligence data.
+An internal web application that monitors PR TIMES press releases for high-growth company signals. Built on top of an existing Python scraper that extracts KPI growth data from Japanese PR articles.
 
 ## Tech Stack
 
-- **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS + shadcn/ui components
+- **Frontend**: Next.js 16 (App Router) + TypeScript + Tailwind CSS
+- **Backend**: Next.js API Routes
 - **Database**: PostgreSQL + Prisma ORM
-- **Auth**: NextAuth.js (Credentials provider)
-- **Charts**: Recharts
-- **Icons**: Lucide React
+- **Auth**: NextAuth.js (email/password credentials)
+- **Scraper Worker**: Python + Playwright + BeautifulSoup
+- **Scheduler**: Python `schedule` library
 - **Containerization**: Docker + Docker Compose
 
 ## Features
 
-- Authenticated login with user ID and password
-- Dashboard with summary stats and top apps preview
-- Ranking pages with multiple ranking types:
-  - Total download rankings (1m, 2m, 3m)
-  - Download growth rate rankings (1m, 2m, 3m)
-  - Absolute download rankings (1d, 1w, 1m)
-  - Absolute growth rate rankings (1d, 1w, 1m)
-- Filters: country, category, free/paid, period, minimum downloads, minimum growth rate
-- App detail page with download charts
-- Settings page with provider status and sync job history
-- Pluggable provider architecture (Appfigures scaffold included)
-- Scheduled data sync service
+### Authentication
+- Email/password login for internal users
+- Role-based access: **admin** (full access) and **viewer** (read-only)
+
+### Dashboard
+- Total companies and articles (with 7d/30d new counts)
+- KPI type breakdown (revenue growth, GMV, ARR, MRR, user growth, funding, valuation)
+- Funding round breakdown
+- Recent crawl job results
+
+### Company Management
+- Browse companies with search, filter by status, and pagination
+- Company detail page with profile, KPIs, related articles
+- Internal status tracking: unreviewed → reviewing → contacted → passed
+- Internal tags and memo fields
+- Export to CSV/Excel
+
+### Article Browser
+- Browse scraped articles with search and pagination
+- View extracted KPIs per article
+- Link to original PR TIMES source
+
+### Keyword Management (Admin)
+- Add/edit/delete search keywords
+- Activate/deactivate keywords
+- Assign categories and priority
+
+### Crawl Jobs
+- View crawl job history with status, counts, errors
+- Admin can trigger manual crawl via UI
+- Scheduled recurring crawl via Python worker
+
+### Export
+- Export companies or articles to CSV or Excel (XLS)
+- UTF-8 BOM for Japanese character support
 
 ## Quick Start
 
@@ -34,7 +56,7 @@ A production-quality SaaS dashboard that monitors Apple App Store apps and ranks
 
 - Node.js 20+
 - PostgreSQL 16+
-- npm
+- Python 3.12+ (for the scraper worker)
 
 ### Setup
 
@@ -57,13 +79,29 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) and login with:
-- **User ID**: `admin`
+- **Email**: `admin@example.com`
 - **Password**: `admin123`
+
+### Python Worker Setup
+
+```bash
+cd worker
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+
+# Run a manual crawl
+python run_manual.py
+
+# Or start the scheduler
+python -m scheduler.main
+```
 
 ### Docker Setup
 
 ```bash
-# Start PostgreSQL and the app
+# Start all services (PostgreSQL, web app, scraper worker)
 docker compose up -d
 
 # Run migrations
@@ -80,78 +118,93 @@ src/
 ├── app/                        # Next.js App Router pages
 │   ├── api/                    # API routes
 │   │   ├── auth/[...nextauth]  # NextAuth endpoint
-│   │   ├── dashboard/          # Dashboard summary API
-│   │   ├── rankings/           # Rankings API
-│   │   ├── apps/[id]/          # App detail API
-│   │   └── settings/           # Sync status API
+│   │   ├── dashboard/          # Dashboard summary
+│   │   ├── companies/          # Companies CRUD + tags
+│   │   ├── articles/           # Articles list
+│   │   ├── keywords/           # Keywords CRUD
+│   │   ├── crawl-jobs/         # Job list + manual trigger
+│   │   └── export/             # CSV/Excel export
 │   ├── login/                  # Login page
 │   ├── dashboard/              # Dashboard page
-│   ├── rankings/               # Rankings page
-│   ├── apps/[id]/              # App detail page
-│   └── settings/               # Settings page
+│   ├── companies/              # Company list + detail
+│   ├── articles/               # Article list
+│   ├── keywords/               # Keyword management
+│   └── crawl-jobs/             # Crawl job monitor
 ├── components/
 │   ├── ui/                     # Base UI components
-│   ├── layout/                 # App shell and sidebar
-│   ├── rankings/               # Ranking table and filters
-│   ├── charts/                 # Recharts chart components
-│   └── providers/              # React context providers
+│   ├── layout/                 # App shell + sidebar
+│   └── providers/              # SessionProvider
 ├── lib/
-│   ├── auth/                   # NextAuth configuration
-│   ├── providers/              # Data provider abstraction
-│   │   ├── appfigures.ts       # Appfigures provider scaffold
-│   │   └── registry.ts         # Provider registry
-│   ├── services/               # Business logic
-│   │   ├── rankings.ts         # Ranking calculations
-│   │   └── sync.ts             # Data sync service
+│   ├── auth/                   # NextAuth config + helpers
 │   ├── prisma.ts               # Prisma client singleton
 │   └── utils.ts                # Utility functions
-├── types/
-│   ├── provider.ts             # Provider interface types
-│   └── rankings.ts             # Ranking types
+└── types/
+    └── index.ts                # TypeScript type definitions
+
+worker/
+├── scraper/
+│   ├── config.py               # Configuration
+│   ├── search.py               # PR TIMES search module
+│   ├── article_parser.py       # Article page parser
+│   ├── company_parser.py       # Company info extraction
+│   ├── kpi_extractor.py        # KPI regex extraction
+│   ├── db.py                   # Database writer (SQLAlchemy)
+│   └── runner.py               # Crawl job orchestrator
+├── scheduler/
+│   └── main.py                 # Scheduled job runner
+├── run_manual.py               # Manual crawl CLI
+├── requirements.txt
+└── Dockerfile
+
 prisma/
-│   └── schema.prisma           # Database schema
+└── schema.prisma               # Database schema (8 models)
 scripts/
-│   └── seed.ts                 # Database seed script
+└── seed.ts                     # Sample data seed
 ```
 
-## Provider Architecture
+## Data Model
 
-The system uses a pluggable provider pattern. To add a new data provider:
+| Model | Description |
+|-------|-------------|
+| **User** | Internal users with email/password and role |
+| **Keyword** | Search terms used for crawling PR TIMES |
+| **CrawlJob** | Crawl execution records with status and counts |
+| **Company** | Normalized company profiles |
+| **Article** | Scraped PR TIMES articles |
+| **ExtractedKPI** | KPI signals with type, value, confidence score |
+| **CompanyTag** | User-defined tags per company |
+| **ArticleKeyword** | Which keywords found which articles |
 
-1. Create a new class implementing `MarketIntelligenceProvider` in `src/lib/providers/`
-2. Register it in `src/lib/providers/registry.ts`
-3. Set `DEFAULT_PROVIDER` in `.env`
+## KPI Types
 
-```typescript
-// Example: Adding a new provider
-import { MarketIntelligenceProvider } from "@/types/provider";
+The scraper extracts these KPI signals from Japanese press releases:
 
-export class DataAiProvider implements MarketIntelligenceProvider {
-  readonly name = "data.ai";
-  // Implement all interface methods...
-}
-```
-
-## Ranking Formulas
-
-- **Total Downloads**: Sum of daily downloads during the period
-- **Absolute Growth**: `current_period_downloads - previous_period_downloads`
-- **Growth Rate**: `(current - previous) / max(previous, threshold)`
-- Threshold is configurable via `GROWTH_RATE_THRESHOLD` env var
-- Apps below `MIN_BASELINE_DOWNLOADS` are excluded
+- `revenue_growth` - 売上成長率
+- `gmv_growth` - GMV/流通総額の成長
+- `arr` - Annual Recurring Revenue
+- `mrr` - Monthly Recurring Revenue
+- `user_growth` - ユーザー数の増加
+- `funding_amount` - 資金調達額
+- `valuation` - 企業評価額/バリュエーション
+- `growth_rate` - その他の成長率
 
 ## Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `DATABASE_URL` | PostgreSQL connection string | Required |
-| `NEXTAUTH_URL` | App URL for NextAuth | `http://localhost:3000` |
-| `NEXTAUTH_SECRET` | Secret for session encryption | Required |
-| `DEFAULT_PROVIDER` | Active data provider | `appfigures` |
-| `APPFIGURES_API_KEY` | Appfigures API key | Optional |
-| `GROWTH_RATE_THRESHOLD` | Denominator floor for growth rate | `100` |
-| `MIN_BASELINE_DOWNLOADS` | Min downloads to include in rankings | `10` |
+| `NEXTAUTH_URL` | App base URL | `http://localhost:3000` |
+| `NEXTAUTH_SECRET` | Session encryption secret | Required |
+| `CRAWL_INTERVAL_HOURS` | Scheduled crawl interval | `6` |
+| `CRAWL_MAX_PAGES` | Max search result pages per keyword | `3` |
 
-## Data Disclaimer
+## Extending
 
-Downloads are estimated based on third-party market intelligence data. Actual download numbers may differ from estimates shown in the dashboard.
+### Adding New Sources
+
+The scraper is modularized so you can add sources beyond PR TIMES:
+
+1. Create a new search module in `worker/scraper/`
+2. Implement the same interface as `search.py` (return list of article URLs)
+3. Reuse `article_parser.py`, `kpi_extractor.py`, and `db.py`
+4. Register the new source in `runner.py`
