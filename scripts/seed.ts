@@ -19,6 +19,11 @@ async function main() {
   });
   console.log(`Created admin user: ${admin.userId}`);
 
+  // Helper to generate app icon URL using ui-avatars.com
+  function appIcon(name: string, bg: string): string {
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${bg}&color=fff&size=128&rounded=true&bold=true`;
+  }
+
   // Create sample apps
   const sampleApps = [
     {
@@ -26,7 +31,7 @@ async function main() {
       appName: "PhotoEditor Pro",
       publisherName: "Creative Tools Inc.",
       storeUrl: "https://apps.apple.com/app/id000001",
-      iconUrl: null,
+      iconUrl: appIcon("PE", "6C5CE7"),
       platform: "ios",
       category: "Photo & Video",
       subcategory: "Photo Editing",
@@ -38,7 +43,7 @@ async function main() {
       appName: "FitTracker",
       publisherName: "HealthTech Labs",
       storeUrl: "https://apps.apple.com/app/id000002",
-      iconUrl: null,
+      iconUrl: appIcon("FT", "00B894"),
       platform: "ios",
       category: "Health & Fitness",
       subcategory: "Fitness",
@@ -50,7 +55,7 @@ async function main() {
       appName: "BudgetWise",
       publisherName: "FinApp Co.",
       storeUrl: "https://apps.apple.com/app/id000003",
-      iconUrl: null,
+      iconUrl: appIcon("BW", "0984E3"),
       platform: "ios",
       category: "Finance",
       subcategory: "Personal Finance",
@@ -62,7 +67,7 @@ async function main() {
       appName: "QuickNotes",
       publisherName: "Productivity Works",
       storeUrl: "https://apps.apple.com/app/id000004",
-      iconUrl: null,
+      iconUrl: appIcon("QN", "FDCB6E"),
       platform: "ios",
       category: "Productivity",
       subcategory: "Notes",
@@ -74,7 +79,7 @@ async function main() {
       appName: "GameBlast",
       publisherName: "Fun Studios",
       storeUrl: "https://apps.apple.com/app/id000005",
-      iconUrl: null,
+      iconUrl: appIcon("GB", "E17055"),
       platform: "ios",
       category: "Games",
       subcategory: "Action",
@@ -86,7 +91,7 @@ async function main() {
       appName: "LearnCode",
       publisherName: "EduTech Global",
       storeUrl: "https://apps.apple.com/app/id000006",
-      iconUrl: null,
+      iconUrl: appIcon("LC", "00CEC9"),
       platform: "ios",
       category: "Education",
       subcategory: "Coding",
@@ -98,7 +103,7 @@ async function main() {
       appName: "ShopDeal",
       publisherName: "Commerce Plus",
       storeUrl: "https://apps.apple.com/app/id000007",
-      iconUrl: null,
+      iconUrl: appIcon("SD", "E84393"),
       platform: "ios",
       category: "Shopping",
       subcategory: "Deals",
@@ -110,7 +115,7 @@ async function main() {
       appName: "TravelMate",
       publisherName: "Voyage Apps",
       storeUrl: "https://apps.apple.com/app/id000008",
-      iconUrl: null,
+      iconUrl: appIcon("TM", "0652DD"),
       platform: "ios",
       category: "Travel",
       subcategory: "Trip Planning",
@@ -122,7 +127,7 @@ async function main() {
       appName: "MusicFlow",
       publisherName: "AudioWave Inc.",
       storeUrl: "https://apps.apple.com/app/id000009",
-      iconUrl: null,
+      iconUrl: appIcon("MF", "A29BFE"),
       platform: "ios",
       category: "Music",
       subcategory: "Streaming",
@@ -134,7 +139,7 @@ async function main() {
       appName: "SocialBuzz",
       publisherName: "ConnectApp Ltd.",
       storeUrl: "https://apps.apple.com/app/id000010",
-      iconUrl: null,
+      iconUrl: appIcon("SB", "FF6348"),
       platform: "ios",
       category: "Social Networking",
       subcategory: "Messaging",
@@ -152,7 +157,7 @@ async function main() {
           platform: appData.platform,
         },
       },
-      update: {},
+      update: { iconUrl: appData.iconUrl },
       create: appData,
     });
     createdApps.push(app);
