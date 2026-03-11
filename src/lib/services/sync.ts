@@ -1,21 +1,35 @@
 /**
  * Scheduled Data Sync Service
  *
- * This module provides the sync architecture for pulling data from
- * market intelligence providers and storing it in the local database.
+ * Pulls real app ranking data from Apple RSS feeds for US and JP
+ * and stores estimated download metrics in the database.
  *
- * In production, this would be triggered by:
- * - A cron job (e.g., via node-cron, Vercel Cron, or system crontab)
- * - A webhook endpoint
- * - A manual trigger from the admin UI
- *
- * Example cron setup (run daily at 2 AM):
- *   0 2 * * * curl -X POST http://localhost:3000/api/sync/trigger
+ * Runs automatically at 3:00 AM JST (18:00 UTC) via node-cron.
+ * Can also be triggered manually via POST /api/sync/trigger
  */
 
 import { prisma } from "@/lib/prisma";
 import { getDefaultProvider } from "@/lib/providers/registry";
 import { format, subDays } from "date-fns";
+
+const SYNC_COUNTRIES = ["US", "JP"];
+
+/**
+ * Sync all supported countries (US and JP).
+ */
+export async function runDailySync() {
+  console.log(`[Sync] Starting daily sync for ${SYNC_COUNTRIES.join(", ")}...`);
+  const results = [];
+  for (const country of SYNC_COUNTRIES) {
+    const result = await runFullSync(country);
+    results.push({ country, ...result });
+    console.log(
+      `[Sync] ${country}: ${result.success ? "completed" : "failed"}`
+    );
+  }
+  console.log("[Sync] Daily sync finished.");
+  return results;
+}
 
 export async function runFullSync(country: string = "US") {
   const provider = getDefaultProvider();

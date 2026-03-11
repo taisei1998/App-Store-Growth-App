@@ -1,5 +1,6 @@
 import { MarketIntelligenceProvider } from "@/types/provider";
 import { AppfiguresProvider } from "./appfigures";
+import { AppleRssProvider } from "./apple-rss";
 
 const providers = new Map<string, MarketIntelligenceProvider>();
 
@@ -12,7 +13,7 @@ export function getProvider(name: string): MarketIntelligenceProvider | undefine
 }
 
 export function getDefaultProvider(): MarketIntelligenceProvider {
-  const defaultName = process.env.DEFAULT_PROVIDER || "appfigures";
+  const defaultName = process.env.DEFAULT_PROVIDER || "apple_rss";
   const provider = providers.get(defaultName);
   if (!provider) {
     throw new Error(`Provider "${defaultName}" not registered`);
@@ -26,3 +27,4 @@ export function getAllProviders(): MarketIntelligenceProvider[] {
 
 // Auto-register built-in providers
 registerProvider(new AppfiguresProvider());
+registerProvider(new AppleRssProvider());
