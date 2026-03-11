@@ -146,6 +146,127 @@ async function main() {
       countryScope: "US",
       isFree: true,
     },
+    // Japan apps
+    {
+      sourceAppId: "app_jp_001",
+      appName: "LINE",
+      publisherName: "LINE Corporation",
+      storeUrl: "https://apps.apple.com/jp/app/id443904275",
+      iconUrl: appIcon("LN", "00C300"),
+      platform: "ios",
+      category: "Social Networking",
+      subcategory: "Messaging",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_002",
+      appName: "PayPay",
+      publisherName: "PayPay Corporation",
+      storeUrl: "https://apps.apple.com/jp/app/id1435783608",
+      iconUrl: appIcon("PP", "FF0033"),
+      platform: "ios",
+      category: "Finance",
+      subcategory: "Payments",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_003",
+      appName: "SmartNews",
+      publisherName: "SmartNews, Inc.",
+      storeUrl: "https://apps.apple.com/jp/app/id579581125",
+      iconUrl: appIcon("SN", "E74C3C"),
+      platform: "ios",
+      category: "News",
+      subcategory: "News Aggregator",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_004",
+      appName: "Mercari",
+      publisherName: "Mercari, Inc.",
+      storeUrl: "https://apps.apple.com/jp/app/id667861049",
+      iconUrl: appIcon("MC", "4A90D9"),
+      platform: "ios",
+      category: "Shopping",
+      subcategory: "Marketplace",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_005",
+      appName: "Cookpad",
+      publisherName: "Cookpad Inc.",
+      storeUrl: "https://apps.apple.com/jp/app/id340368403",
+      iconUrl: appIcon("CP", "F39C12"),
+      platform: "ios",
+      category: "Food & Drink",
+      subcategory: "Recipes",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_006",
+      appName: "Yahoo! Japan",
+      publisherName: "LY Corporation",
+      storeUrl: "https://apps.apple.com/jp/app/id299147843",
+      iconUrl: appIcon("YJ", "FF0033"),
+      platform: "ios",
+      category: "Utilities",
+      subcategory: "Search",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_007",
+      appName: "Tabelog",
+      publisherName: "Kakaku.com, Inc.",
+      storeUrl: "https://apps.apple.com/jp/app/id763497236",
+      iconUrl: appIcon("TL", "FF6600"),
+      platform: "ios",
+      category: "Food & Drink",
+      subcategory: "Restaurant Reviews",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_008",
+      appName: "Suica",
+      publisherName: "East Japan Railway Company",
+      storeUrl: "https://apps.apple.com/jp/app/id1156875272",
+      iconUrl: appIcon("SC", "27AE60"),
+      platform: "ios",
+      category: "Travel",
+      subcategory: "Transit",
+      countryScope: "JP",
+      isFree: true,
+    },
+    {
+      sourceAppId: "app_jp_009",
+      appName: "MoneyForward",
+      publisherName: "Money Forward, Inc.",
+      storeUrl: "https://apps.apple.com/jp/app/id594145971",
+      iconUrl: appIcon("MF", "2ECC71"),
+      platform: "ios",
+      category: "Finance",
+      subcategory: "Personal Finance",
+      countryScope: "JP",
+      isFree: false,
+    },
+    {
+      sourceAppId: "app_jp_010",
+      appName: "Puzzle & Dragons",
+      publisherName: "GungHo Online",
+      storeUrl: "https://apps.apple.com/jp/app/id563474464",
+      iconUrl: appIcon("PD", "8E44AD"),
+      platform: "ios",
+      category: "Games",
+      subcategory: "Puzzle",
+      countryScope: "JP",
+      isFree: true,
+    },
   ];
 
   const createdApps = [];
@@ -167,6 +288,11 @@ async function main() {
   // Generate sample metrics for last 90 days
   const now = new Date();
   for (const app of createdApps) {
+    // Find matching seed data to get countryScope
+    const seedData = sampleApps.find(
+      (s) => s.sourceAppId === app.sourceAppId && s.platform === app.platform
+    );
+    const country = seedData?.countryScope || "US";
     const baseDownloads = Math.floor(Math.random() * 5000) + 500;
     const growthFactor = 0.95 + Math.random() * 0.15; // 0.95 to 1.10
 
@@ -185,7 +311,7 @@ async function main() {
           appId_date_country: {
             appId: app.id,
             date,
-            country: "US",
+            country,
           },
         },
         update: {
@@ -195,13 +321,13 @@ async function main() {
         create: {
           appId: app.id,
           date,
-          country: "US",
+          country,
           estimatedDownloads: downloads,
           estimatedRevenue: Math.floor(revenue),
         },
       });
     }
-    console.log(`Generated metrics for: ${app.appName}`);
+    console.log(`Generated metrics for: ${app.appName} (${country})`);
   }
 
   // Create a sample sync job

@@ -41,14 +41,6 @@ const periods = [
 const countries = [
   { value: "US", label: "United States" },
   { value: "JP", label: "Japan" },
-  { value: "GB", label: "United Kingdom" },
-  { value: "DE", label: "Germany" },
-  { value: "KR", label: "South Korea" },
-  { value: "CN", label: "China" },
-  { value: "FR", label: "France" },
-  { value: "BR", label: "Brazil" },
-  { value: "IN", label: "India" },
-  { value: "AU", label: "Australia" },
 ];
 
 const categories = [
