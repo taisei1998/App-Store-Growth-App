@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  BarChart3,
-  Globe,
-  Clock,
-  TrendingUp,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -52,41 +46,6 @@ export default function DashboardPage() {
             <p className="text-sm text-red-600">{error}</p>
           </div>
         )}
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            icon={<BarChart3 className="h-5 w-5 text-blue-600" />}
-            label="Apps Tracked"
-            value={isLoading ? null : String(data?.totalAppsTracked || 0)}
-            bgColor="bg-blue-50"
-          />
-          <StatCard
-            icon={<Globe className="h-5 w-5 text-purple-600" />}
-            label="Countries"
-            value={isLoading ? null : String(data?.totalCountries || 0)}
-            bgColor="bg-purple-50"
-          />
-          <StatCard
-            icon={<Clock className="h-5 w-5 text-amber-600" />}
-            label="Last Sync"
-            value={
-              isLoading
-                ? null
-                : data?.lastSyncTime
-                ? new Date(data.lastSyncTime).toLocaleDateString()
-                : "Never"
-            }
-            bgColor="bg-amber-50"
-          />
-          <StatCard
-            icon={<TrendingUp className="h-5 w-5 text-emerald-600" />}
-            label="Sync Status"
-            value={isLoading ? null : data?.syncStatus || "idle"}
-            bgColor="bg-emerald-50"
-            badge
-          />
-        </div>
 
         {/* Top Rankings Preview */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -192,51 +151,6 @@ export default function DashboardPage() {
         </p>
       </div>
     </AppShell>
-  );
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  bgColor,
-  badge,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string | null;
-  bgColor: string;
-  badge?: boolean;
-}) {
-  return (
-    <Card>
-      <CardContent className="flex items-center gap-4 p-5">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${bgColor}`}>
-          {icon}
-        </div>
-        <div>
-          <p className="text-xs font-medium text-zinc-500">{label}</p>
-          {value === null ? (
-            <Skeleton className="mt-1 h-6 w-16" />
-          ) : badge ? (
-            <Badge
-              variant={
-                value === "running"
-                  ? "warning"
-                  : value === "error"
-                  ? "destructive"
-                  : "success"
-              }
-              className="mt-1"
-            >
-              {value}
-            </Badge>
-          ) : (
-            <p className="text-lg font-bold text-zinc-900">{value}</p>
-          )}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
