@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  userId       String   @unique @map("user_id")
+  passwordHash String   @map("password_hash")
+  role         String   @default("user")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model App {
+  id            String   @id @default(cuid())
+  sourceAppId   String   @map("source_app_id")
+  appName       String   @map("app_name")
+  publisherName String   @map("publisher_name")
+  storeUrl      String?  @map("store_url")
+  iconUrl       String?  @map("icon_url")
+  platform      String   @default("ios")
+  category      String?
+  subcategory   String?
+  countryScope  String?  @map("country_scope")
+  isFree        Boolean  @default(true) @map("is_free")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  metrics AppMetricsDaily[]
+
+  @@unique([sourceAppId, platform])
+  @@index([category])
+  @@index([countryScope])
+  @@map("apps")
+}
+
+model AppMetricsDaily {
+  id                 String   @id @default(cuid())
+  appId              String   @map("app_id")
+  date               DateTime @db.Date
+  country            String   @default("US")
+  estimatedDownloads Int      @default(0) @map("estimated_downloads")
+  estimatedRevenue   Float    @default(0) @map("estimated_revenue")
+  rankOverall        Int?     @map("rank_overall")
+  rankCategory       Int?     @map("rank_category")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  app App @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, date, country])
+  @@index([date])
+  @@index([country])
+  @@index([appId, date])
+  @@map("app_metrics_daily")
+}
+
+model RankingSnapshot {
+  id           String   @id @default(cuid())
+  rankingType  String   @map("ranking_type")
+  period       String
+  country      String   @default("US")
+  category     String?
+  snapshotTime DateTime @default(now()) @map("snapshot_time")
+  payloadJson  Json     @map("payload_json")
+
+  @@index([rankingType, period, country])
+  @@map("ranking_snapshots")
+}
+
+model SyncJob {
+  id           String    @id @default(cuid())
+  sourceName   String    @map("source_name")
+  jobType      String    @map("job_type")
+  status       String    @default("pending")
+  startedAt    DateTime? @map("started_at")
+  finishedAt   DateTime? @map("finished_at")
+  errorMessage String?   @map("error_message")
+
+  @@index([sourceName, status])
+  @@map("sync_jobs")
+}
